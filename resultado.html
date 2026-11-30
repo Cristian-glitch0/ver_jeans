@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Resultados del Inventario</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: Arial, sans-serif;
+            background: #111111;
+            background-image: radial-gradient(ellipse at 20% 0%, rgba(62,207,170,.1) 0%, transparent 55%);
+            min-height: 100vh;
+            padding: 24px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* HEADER */
+        .page-header {
+            background: linear-gradient(135deg, #111111, #1e1e1e);
+            border-radius: 12px;
+            padding: 20px 28px;
+            margin-bottom: 24px;
+            border-top: 4px solid #3ecfaa;
+            box-shadow: 0 4px 20px rgba(0,0,0,.4);
+            display: flex; align-items: center; gap: 14px;
+        }
+        .page-header-icon {
+            width: 44px; height: 44px; background: #3ecfaa;
+            border-radius: 10px; display: flex; align-items: center;
+            justify-content: center; font-size: 22px; flex-shrink: 0;
+        }
+        .page-header h1 {
+            font-size: 1.5rem; font-weight: 900;
+            color: #ffffff; letter-spacing: 2px; text-transform: uppercase;
+        }
+        .page-header h1 span { color: #3ecfaa; }
+        .page-header-sub {
+            font-size: .7rem; color: #3ecfaa;
+            letter-spacing: 3px; text-transform: uppercase; margin-top: 4px;
+        }
+
+        /* TABLE WRAPPER */
+        .table-wrapper {
+            background: #ffffff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 24px rgba(0,0,0,.3);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        thead tr {
+            background: #111111;
+        }
+        th {
+            padding: 14px 10px;
+            text-align: center;
+            color: #ffffff;
+            font-size: .78rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            font-weight: 700;
+            border-right: 1px solid #2a2a2a;
+        }
+        th:first-child { text-align: left; padding-left: 20px; }
+        th:last-child {
+            background: #3ecfaa;
+            color: #111111;
+            border-right: none;
+        }
+        td {
+            padding: 11px 10px;
+            text-align: center;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: .92rem;
+            color: #333;
+        }
+        td:first-child {
+            text-align: left;
+            padding-left: 20px;
+            font-weight: 700;
+            color: #111111;
+        }
+        td:last-child {
+            font-weight: 800;
+            color: #2aad8e;
+            font-size: 1rem;
+        }
+        tbody tr:hover td { background-color: #f0fdf8; }
+        tbody tr:nth-child(even) td { background-color: #fafafa; }
+        tbody tr:nth-child(even):hover td { background-color: #f0fdf8; }
+
+        /* Celdas con 0 */
+        td.zero { color: #ccc; }
+
+        footer {
+            text-align: center;
+            margin-top: 24px;
+            padding: 12px;
+            font-size: .78rem;
+            color: rgba(255,255,255,.25);
+            letter-spacing: .4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <div class="page-header">
+            <div class="page-header-icon">📊</div>
+            <div>
+                <h1>Resultados del <span>Inventario</span></h1>
+                <div class="page-header-sub">Lola &amp; Co. · Resumen por referencia y talla</div>
+            </div>
+        </div>
+
+        <div class="table-wrapper">
+            <table id="inventarioTable">
+                <thead>
+                    <tr>
+                        <th>Referencia</th>
+                        <th>Talla 02</th>
+                        <th>Talla 04</th>
+                        <th>Talla 06</th>
+                        <th>Talla 08</th>
+                        <th>Talla 10</th>
+                        <th>Talla 12</th>
+                        <th>Talla 14</th>
+                        <th>Talla 16</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody id="inventarioBody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="api-shim.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            window.electronAPI.requestInventarioData();
+            
+            window.electronAPI.onInventarioData((data) => {
+                const tbody = document.getElementById('inventarioBody');
+                tbody.innerHTML = '';
+                
+                data.forEach(row => {
+                    const tr = document.createElement('tr');
+                    const tallas = ['talla_02','talla_04','talla_06','talla_08','talla_10','talla_12','talla_14','talla_16'];
+                    let html = `<td>${row.referencia}</td>`;
+                    tallas.forEach(t => {
+                        const val = row[t] ?? 0;
+                        html += `<td class="${val === 0 ? 'zero' : ''}">${val}</td>`;
+                    });
+                    html += `<td>${row.total}</td>`;
+                    tr.innerHTML = html;
+                    tbody.appendChild(tr);
+                });
+            });
+        });
+    </script>
+</body>
+<footer>
+    <p>&copy; 2024 Inventario LOLA &nbsp;|&nbsp; Elaborado por Invent X Solutions &nbsp;|&nbsp; Todos los derechos reservados.</p>
+</footer>
+</html>

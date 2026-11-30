@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>𝐈𝐍𝐕𝐄𝐍𝐓 𝐗 𝐒𝐎𝐋𝐔𝐓𝐈𝐎𝐍𝐒</title>
+    <style>
+        /* ── PALETA: negro, blanco, verde menta #3ecfaa ── */
+        :root {
+            --mint:       #3ecfaa;
+            --mint-dark:  #2aad8e;
+            --mint-light: #d0f5ee;
+            --black:      #111111;
+            --gray-dark:  #222222;
+            --gray-mid:   #444444;
+            --gray-light: #f4f4f4;
+            --white:      #ffffff;
+            --border:     #e0e0e0;
+            --red:        #e53e3e;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background-color: #ebebeb;
+            background-image: radial-gradient(ellipse at 30% 0%, rgba(62,207,170,.08) 0%, transparent 60%);
+        }
+        .container {
+            background-color: var(--white);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,.10);
+            border: 1px solid var(--border);
+        }
+        .input-group {
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .input-group input {
+            padding: 8px;
+            width: 70%;
+            margin: 8px 0;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+        }
+        #searchBar {
+            width: 25%;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            padding: 8px 12px;
+            font-size: 0.9em;
+            outline: none;
+            transition: border-color .2s;
+        }
+        #searchBar:focus { border-color: var(--mint); }
+
+        button {
+            padding: 10px 18px;
+            background-color: var(--mint);
+            color: var(--white);
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            margin-top: 15px;
+            font-weight: bold;
+            font-size: 0.9em;
+            letter-spacing: .3px;
+            transition: background .18s, transform .12s;
+        }
+        button:hover {
+            background-color: var(--mint-dark);
+            transform: translateY(-1px);
+        }
+        button:active { transform: translateY(0); }
+
+        .table-container {
+            height: 400px;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-top: 20px;
+            position: relative;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        th {
+            background-color: var(--black);
+            color: var(--white);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            font-size: 0.85em;
+            letter-spacing: .5px;
+            text-transform: uppercase;
+        }
+        tr:hover td { background-color: #f0fdf8; }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin: 15px 0;
+            padding: 14px 20px;
+            background: linear-gradient(135deg, var(--black) 0%, var(--gray-dark) 100%);
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,.15);
+        }
+        .stat-item { text-align: center; }
+        .stat-number {
+            font-size: 1.6em;
+            font-weight: bold;
+            color: var(--mint);
+        }
+        .stat-item > div:last-child {
+            font-size: 0.78em;
+            color: rgba(255,255,255,.55);
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            margin-top: 2px;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 20px;
+            padding: 10px;
+            font-size: 0.85em;
+            color: #888;
+        }
+
+        .new-item td { background-color: #d0f5ee !important; transition: background-color 2s ease; }
+
+        .action-btn {
+            padding: 5px 12px;
+            font-size: 0.8em;
+            margin: 2px;
+            background-color: var(--black);
+            border-radius: 5px;
+            margin-top: 0;
+        }
+        .action-btn:hover { background-color: #333; transform: none; }
+
+        /* ── Scanners ── */
+        .scanners-row {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+        .scanner-box {
+            flex: 1;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            padding: 14px;
+            background-color: var(--gray-light);
+            transition: border-color .2s;
+        }
+        .scanner-box:focus-within { border-color: var(--mint); }
+        .scanner-box h3 {
+            margin: 0 0 10px 0;
+            font-size: 0.95em;
+            color: var(--black);
+            border-bottom: 3px solid var(--mint);
+            padding-bottom: 6px;
+        }
+        .scanner-box.special h3 { border-bottom-color: var(--black); }
+        .scanner-box input[type="text"] {
+            padding: 8px;
+            width: 100%;
+            box-sizing: border-box;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.95em;
+            outline: none;
+            transition: border-color .2s;
+        }
+        .scanner-box input[type="text"]:focus { border-color: var(--mint); }
+        .scanner-box input.flash-ok  { background-color: var(--mint-light) !important; border-color: var(--mint) !important; }
+        .scanner-box input.flash-err { background-color: #fee2e2 !important; border-color: var(--red) !important; }
+        .parse-badge {
+            font-size: 0.78em;
+            font-weight: bold;
+            min-height: 18px;
+            margin-top: 5px;
+        }
+        .parse-badge.ok  { color: var(--mint-dark); }
+        .parse-badge.err { color: var(--red); }
+
+        /* Toast */
+        #errorToast {
+            display: none;
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: var(--red);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 1em;
+            z-index: 9999;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        /* ── Modal ── */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.55);
+            z-index: 10000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay.show { display: flex; }
+        .modal-box {
+            background: white;
+            border-radius: 12px;
+            padding: 30px 28px 24px;
+            max-width: 380px;
+            width: 90%;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+            text-align: center;
+            animation: modalIn .2s ease;
+            border-top: 4px solid var(--mint);
+        }
+        @keyframes modalIn {
+            from { transform: scale(.85); opacity: 0; }
+            to   { transform: scale(1);  opacity: 1; }
+        }
+        .modal-icon { font-size: 2.8em; margin-bottom: 12px; }
+        .modal-title { font-size: 1.1em; font-weight: bold; color: var(--black); margin-bottom: 8px; }
+        .modal-msg   { font-size: 0.92em; color: #666; margin-bottom: 22px; line-height: 1.5; }
+        .modal-btn {
+            padding: 10px 28px;
+            background-color: var(--mint);
+            color: white; border: none;
+            border-radius: 6px; font-size: 0.95em;
+            cursor: pointer; font-weight: bold;
+            margin-top: 0;
+        }
+        .modal-btn:hover { background-color: var(--mint-dark); transform: none; }
+        /* ── Modal CONFIRMAR ELIMINAR ── */
+        .modal-delete-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,.6);
+            z-index: 10001;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-delete-overlay.show { display: flex; }
+        .modal-delete-box {
+            background: #fff;
+            border-radius: 14px;
+            padding: 0;
+            max-width: 360px;
+            width: 92%;
+            box-shadow: 0 12px 48px rgba(0,0,0,.35);
+            animation: modalIn .2s ease;
+            overflow: hidden;
+        }
+        .modal-delete-top {
+            background: #111111;
+            padding: 22px 24px 18px;
+            text-align: center;
+            border-bottom: 3px solid #ef4444;
+        }
+        .modal-delete-emoji { font-size: 2.6em; display: block; margin-bottom: 8px; }
+        .modal-delete-title {
+            font-size: 1.05rem; font-weight: 900;
+            color: #ffffff; letter-spacing: .5px; text-transform: uppercase;
+        }
+        .modal-delete-body {
+            padding: 20px 24px 10px;
+            text-align: center;
+        }
+        .modal-delete-ref {
+            display: inline-block;
+            background: #f4f4f4;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 8px 18px;
+            font-size: 1rem;
+            font-weight: 800;
+            color: #111;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+        .modal-delete-sub {
+            font-size: .82rem;
+            color: #888;
+            margin-bottom: 20px;
+        }
+        .modal-delete-btns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            border-top: 1px solid #f0f0f0;
+        }
+        .modal-delete-btns button {
+            padding: 14px;
+            border: none;
+            font-size: .95rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background .15s;
+            margin-top: 0;
+            border-radius: 0;
+        }
+        .modal-delete-btns .btn-cancel {
+            background: #f4f4f4;
+            color: #555;
+            border-right: 1px solid #e0e0e0;
+            border-bottom-left-radius: 14px;
+        }
+        .modal-delete-btns .btn-cancel:hover { background: #e8e8e8; transform: none; }
+        .modal-delete-btns .btn-confirm {
+            background: #ef4444;
+            color: #fff;
+            border-bottom-right-radius: 14px;
+        }
+        .modal-delete-btns .btn-confirm:hover { background: #dc2626; transform: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <!-- ── HEADER ── -->
+        <div style="
+            background: var(--black);
+            border-radius: 12px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,.25);
+            position: relative;
+        ">
+            <!-- Línea superior verde menta -->
+            <div style="height: 4px; background: linear-gradient(90deg, #2aad8e, #3ecfaa, #7ee8cf, #3ecfaa, #2aad8e);"></div>
+
+            <div style="display: flex; align-items: center; padding: 18px 26px; gap: 22px; position: relative;">
+
+                <!-- Brillo decorativo -->
+                <div style="
+                    position: absolute; top: -20px; right: 60px;
+                    width: 200px; height: 200px;
+                    background: radial-gradient(circle, rgba(62,207,170,.12) 0%, transparent 70%);
+                    pointer-events: none;
+                "></div>
+
+                <!-- LOGO en caja blanca -->
+                <div style="
+                    flex-shrink: 0;
+                    background: #ffffff;
+                    border-radius: 10px;
+                    padding: 10px 18px;
+                    box-shadow: 0 2px 12px rgba(0,0,0,.3);
+                    display: flex; align-items: center; justify-content: center;
+                    min-width: 190px;
+                ">
+                    <img src="MarcaDeAgua__1_.jpeg" alt="Invent X Solutions" style="
+                        height: 72px; width: auto; display: block;
+                    ">
+                </div>
+
+                <!-- Divisor -->
+                <div style="width: 1px; height: 68px; background: rgba(255,255,255,.12); flex-shrink:0;"></div>
+
+                <!-- Texto -->
+                <div>
+                    <div style="font-size:.67rem; font-weight:700; color:#3ecfaa; letter-spacing:4px; text-transform:uppercase; margin-bottom:5px;">
+                        Sistema ERP de Control de Inventario
+                    </div>
+                    <div style="font-family:'Arial Black',Arial,sans-serif; font-size:1.9rem; font-weight:900; color:#ffffff; letter-spacing:2px; text-transform:uppercase; line-height:1;">
+                        𝐈𝐍𝐕𝐄𝐍𝐓𝐀𝐑𝐈𝐎 <span style="color:#3ecfaa;">𝐉𝐄𝐀𝐍𝐒</span>
+                    </div>
+                    <div style="font-size:.71rem; color:rgba(255,255,255,.35); margin-top:6px; letter-spacing:1px;">
+                        Bodega De Moda &amp; Lola. &nbsp;✅&nbsp; 𝖲𝗈𝖿𝗍𝗐𝖺𝗋𝖾 𝖽𝖾𝗌𝖺𝗋𝗋𝗈𝗅𝗅𝖺𝖽𝗈 𝗉𝗈𝗋 𝖨𝗇𝗏𝖾𝗇𝗍 𝖷 𝖲𝗈𝗅𝗎𝗍𝗂𝗈𝗇𝗌
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Estadísticas -->
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-number" id="totalProducts">0</div>
+                <div>Productos</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="totalUnits">0</div>
+                <div>Unidades</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="totalReferences">0</div>
+                <div>Referencias</div>
+            </div>
+        </div>
+
+        <!-- Búsqueda -->
+        <div class="input-group">
+            <div></div>
+            <input type="text" id="searchBar" placeholder="Buscar referencia..." onkeyup="debouncedFilter()">
+        </div>
+
+        <!-- Dos casillas de escaneo -->
+        <div class="scanners-row">
+            <!-- Casilla izquierda: 8 o 9 dígitos, detecta ambigüedad -->
+            <div class="scanner-box">
+                <h3>🏷️ Escanear código</h3>
+                <input type="text" id="referenceNumber"
+                    placeholder="Escanee o ingrese el código" autofocus>
+                <div class="parse-badge" id="parseBadge1"></div>
+            </div>
+            <!-- Casilla derecha: solo 9 dígitos, ref termina en 0 o 1 -->
+            <div class="scanner-box special">
+                <h3>🔖 Escanear código EXTENSO </h3>
+                <input type="text" id="referenceNumberEspecial"
+                    placeholder="Solo códigos de 9 dígitos">
+                <div class="parse-badge" id="parseBadge2"></div>
+            </div>
+        </div>
+
+        <button id="open-results">Resultados del inventario</button>
+        <button id="registroUnidadesBtn">Registro de Unidades</button>
+
+        <div class="table-container" id="tableContainer">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Referencia</th>
+                        <th>Talla</th>
+                        <th>Cantidad</th>
+                        <th>Fecha/Hora</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="scannedDataBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+
+        <!-- Modal de advertencia (reutilizable) -->
+        <div class="modal-overlay" id="modalAviso">
+            <div class="modal-box">
+                <div class="modal-icon" id="modalIcon">⚠️</div>
+                <div class="modal-title" id="modalTitle"></div>
+                <div class="modal-msg" id="modalMsg"></div>
+                <button class="modal-btn" onclick="cerrarModal()">Entendido</button>
+            </div>
+        </div>
+    <div id="errorToast"></div>
+
+    <!-- Modal CONFIRMAR ELIMINAR -->
+    <div class="modal-delete-overlay" id="modalDeleteConfirm">
+        <div class="modal-delete-box">
+            <div class="modal-delete-top">
+                <span class="modal-delete-emoji">🗑️</span>
+                <div class="modal-delete-title">Eliminar unidad</div>
+            </div>
+            <div class="modal-delete-body">
+                <div class="modal-delete-ref" id="deleteRefLabel">—</div>
+                <div class="modal-delete-sub">Se eliminará <strong>1 unidad</strong> de este producto.<br>Esta acción no se puede deshacer.</div>
+            </div>
+            <div class="modal-delete-btns">
+                <button class="btn-cancel" onclick="cerrarModalDelete()">✕ Cancelar</button>
+                <button class="btn-confirm" id="btnConfirmDelete">🗑 Eliminar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="api-shim.js"></script>
+    <script>
+        // ── Tallas válidas según BD ──────────────────────────────────────
+        const TALLAS_VALIDAS = ['02', '04', '06', '08', '10', '12', '14', '16'];
+
+        /**
+         * Parseo para scanner NORMAL (8 o 9 dígitos, ref de 4 dígitos tras guión).
+         * 8 dígitos: XX-XXXX + 2 talla
+         * 9 dígitos intento A: talla en pos [6,8], ref XX-XXXX (dígito 9 ignorado)
+         * 9 dígitos intento B: talla en pos [7,9], ref XX-XXXXX
+         * El scanner especial maneja mejor el caso de ref de 5 dígitos.
+         */
+        function parsearCodigo(code) {
+            // Casilla izquierda: 8 o 9 dígitos
+            // Ambiguo = 9 dígitos donde TANTO pos[6:8] COMO últimos 2 son tallas válidas
+            if (code.length !== 8 && code.length !== 9) return { error: 'longitud' };
+            const size = code.slice(-2);
+            const ref  = code.slice(0, 2) + '-' + code.slice(2, -2);
+            if (!TALLAS_VALIDAS.includes(size)) return { error: 'talla' };
+            if (code.length === 9) {
+                const tA = code.slice(6, 8);
+                if (TALLAS_VALIDAS.includes(tA) && tA !== size) return { error: 'ambiguo' };
+            }
+            return { reference: ref, size };
+        }
+
+        // ── Estado ──────────────────────────────────────────────────────
+        const scannedDataMap = new Map();
+        let currentFilter = '';
+
+        function debounce(fn, ms) {
+            let t;
+            return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); };
+        }
+        const debouncedFilter = debounce(filterTable, 300);
+
+        // ── Scanner NORMAL (izquierda) ────────────────────────────────────
+        document.getElementById('referenceNumber').addEventListener('input', (e) => {
+            const code = e.target.value.trim();
+            const badge = document.getElementById('parseBadge1');
+            badge.textContent = ''; badge.className = 'parse-badge';
+
+            if (code.length < 8) return;
+            if (code.length > 9) {
+                showError('Código demasiado largo (' + code.length + ' dígitos)');
+                e.target.value = ''; return;
+            }
+
+            const res = parsearCodigo(code);
+
+            if (res.error === 'ambiguo') {
+                mostrarModal(
+                    'Numeración ambigua',
+                    'Este código no puede procesarse en esta casilla.<br>Por favor usa la casilla <strong>"Ref. terminadas en 0 o 1"</strong>.'
+                );
+                flash(e.target, 'err');
+                e.target.value = '';
+            } else if (res.error === 'talla') {
+                mostrarModal(
+                    'Talla no reconocida',
+                    'Este código no puede procesarse en esta casilla.<br>Por favor usa <strong>la otra casilla</strong>.'
+                );
+                flash(e.target, 'err');
+                e.target.value = '';
+            } else if (res.error === 'longitud') {
+                e.target.value = '';
+            } else {
+                window.electronAPI?.sendScannedData({ reference: res.reference, size: res.size });
+                flash(e.target, 'ok');
+                setTimeout(() => { badge.textContent = ''; badge.className = 'parse-badge'; }, 1500);
+                e.target.value = '';
+            }
+        });
+
+
+        // ── Scanner ESPECIAL (derecha): solo 9 dígitos ────────────────────
+        document.getElementById('referenceNumberEspecial').addEventListener('input', (e) => {
+            const code = e.target.value.trim();
+            const badge = document.getElementById('parseBadge2');
+            badge.textContent = ''; badge.className = 'parse-badge';
+
+            if (code.length < 9) return;
+            if (code.length > 9) {
+                badge.textContent = '❌ Solo se aceptan exactamente 9 dígitos';
+                badge.classList.add('err');
+                flash(e.target, 'err');
+                e.target.value = ''; return;
+            }
+
+            const size      = code.slice(-2);
+            const reference = code.slice(0, 2) + '-' + code.slice(2, -2);
+
+            if (!TALLAS_VALIDAS.includes(size)) {
+                badge.textContent = '❌ Talla "' + size + '" no válida';
+                badge.classList.add('err');
+                flash(e.target, 'err');
+                e.target.value = ''; return;
+            }
+
+            window.electronAPI?.sendScannedData({ reference, size });
+            badge.textContent = '✅ ' + reference + '  ·  Talla ' + size;
+            badge.classList.add('ok');
+            flash(e.target, 'ok');
+            setTimeout(() => { badge.textContent = ''; badge.className = 'parse-badge'; }, 2000);
+            e.target.value = '';
+        });
+
+        // ── Helpers visuales ─────────────────────────────────────────────
+        function flash(el, type) {
+            el.classList.add(type === 'ok' ? 'flash-ok' : 'flash-err');
+            setTimeout(() => el.classList.remove('flash-ok', 'flash-err'), type === 'ok' ? 300 : 600);
+        }
+
+        function mostrarModal(title, msg) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalMsg').innerHTML = msg;
+            document.getElementById('modalAviso').classList.add('show');
+        }
+        function cerrarModal() {
+            document.getElementById('modalAviso').classList.remove('show');
+            document.getElementById('referenceNumber').focus();
+        }
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') cerrarModal();
+        });
+        document.getElementById('modalAviso').addEventListener('click', (e) => {
+            if (e.target === e.currentTarget) cerrarModal();
+        });
+
+        function showError(msg) {
+            const t = document.getElementById('errorToast');
+            t.textContent = msg; t.style.display = 'block';
+            setTimeout(() => { t.style.display = 'none'; }, 4000);
+            console.warn(msg);
+        }
+
+        // ── Botones ──────────────────────────────────────────────────────
+        document.getElementById('open-results').addEventListener('click', () => window.electronAPI?.openResultadoWindow());
+        document.getElementById('registroUnidadesBtn').addEventListener('click', () => window.electronAPI?.openLotesWindow());
+
+        // ── Backend ──────────────────────────────────────────────────────
+        if (window.electronAPI) {
+            window.electronAPI.onUpdateScannedData(updateScannedData);
+            window.electronAPI.onScanError(() => showError('Error al escanear — intente nuevamente'));
+        }
+
+        function updateScannedData(data) {
+            const key = data.reference + '-' + data.size;
+            const existing = scannedDataMap.get(key);
+            if (data.action === 'deleted') {
+                if (existing && existing.quantity > 1) {
+                    existing.quantity -= 1; updateRow(key, existing);
+                } else {
+                    scannedDataMap.delete(key); removeRow(key);
+                }
+            } else {
+                if (existing) {
+                    existing.quantity += 1; updateRow(key, existing);
+                } else {
+                    const nd = { reference: data.reference, size: data.size, quantity: 1, time: new Date().toLocaleString(), key };
+                    scannedDataMap.set(key, nd);
+                    addRow(nd);
+                }
+            }
+            updateStats();
+            applyCurrentFilter();
+        }
+
+        function updateRow(key, data) {
+            const row = document.querySelector('[data-key="' + key + '"]');
+            if (row) {
+                const cells = row.getElementsByTagName('td');
+                cells[2].textContent = data.quantity;
+                cells[3].textContent = new Date().toLocaleString();
+                row.classList.remove('new-item');
+                void row.offsetWidth;
+                row.classList.add('new-item');
+            }
+        }
+
+        function addRow(data) {
+            const tbody = document.getElementById('scannedDataBody');
+            const row = createRow(data);
+            tbody.insertBefore(row, tbody.firstChild);
+            row.classList.add('new-item');
+            // Scroll automático al tope de la tabla
+            const container = document.getElementById('tableContainer');
+            container.scrollTop = 0;
+        }
+
+        function removeRow(key) {
+            const row = document.querySelector('[data-key="' + key + '"]');
+            if (row) {
+                row.style.opacity = '0';
+                row.style.transition = 'opacity .3s';
+                setTimeout(() => { if (row.parentNode) row.parentNode.removeChild(row); }, 300);
+            }
+        }
+
+        function createRow(data) {
+            const row = document.createElement('tr');
+            row.setAttribute('data-key', data.key);
+            ['reference', 'size', 'quantity', 'time'].forEach(f => {
+                const td = document.createElement('td');
+                td.textContent = data[f];
+                row.appendChild(td);
+            });
+            const td = document.createElement('td');
+            const btn = document.createElement('button');
+            btn.textContent = 'Eliminar';
+            btn.className = 'action-btn';
+            btn.onclick = () => deleteProduct(data.reference, data.size);
+            td.appendChild(btn);
+            row.appendChild(td);
+            return row;
+        }
+
+        // ── Filtro ───────────────────────────────────────────────────────
+        function filterTable() {
+            currentFilter = document.getElementById('searchBar').value.toUpperCase();
+            applyCurrentFilter();
+        }
+
+        function applyCurrentFilter() {
+            document.querySelectorAll('#scannedDataBody tr').forEach(row => {
+                if (!currentFilter) { row.style.display = ''; return; }
+                const cells = row.getElementsByTagName('td');
+                let found = false;
+                for (let i = 0; i < Math.min(4, cells.length); i++) {
+                    if (cells[i]?.textContent.toUpperCase().includes(currentFilter)) { found = true; break; }
+                }
+                row.style.display = found ? '' : 'none';
+            });
+        }
+
+        // ── Estadísticas ─────────────────────────────────────────────────
+        function updateStats() {
+            const vals = Array.from(scannedDataMap.values());
+            document.getElementById('totalProducts').textContent  = scannedDataMap.size;
+            document.getElementById('totalUnits').textContent     = vals.reduce((s, i) => s + i.quantity, 0);
+            document.getElementById('totalReferences').textContent = new Set(vals.map(i => i.reference)).size;
+        }
+
+        // ── Modal Eliminar ────────────────────────────────────────────────
+        let _pendingDelete = null;
+
+        function deleteProduct(reference, size) {
+            _pendingDelete = { reference, size };
+            document.getElementById('deleteRefLabel').textContent = reference + '  ·  Talla ' + size;
+            document.getElementById('modalDeleteConfirm').classList.add('show');
+        }
+
+        function cerrarModalDelete() {
+            _pendingDelete = null;
+            document.getElementById('modalDeleteConfirm').classList.remove('show');
+        }
+
+        document.getElementById('btnConfirmDelete').addEventListener('click', () => {
+            if (_pendingDelete) {
+                window.electronAPI?.deleteProduct(_pendingDelete);
+                cerrarModalDelete();
+            }
+        });
+
+        // Cerrar con Escape o click fuera
+        document.getElementById('modalDeleteConfirm').addEventListener('click', (e) => {
+            if (e.target === e.currentTarget) cerrarModalDelete();
+        });
+
+        // ── Init ────────────────────────────────────────────────────────
+        document.addEventListener('DOMContentLoaded', () => {
+            updateStats();
+            document.getElementById('referenceNumber').focus();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
+                e.preventDefault();
+                document.getElementById('searchBar').focus();
+            }
+            if (e.key === 'Escape') {
+                cerrarModalDelete();
+                document.getElementById('searchBar').value = '';
+                filterTable();
+                document.getElementById('referenceNumber').focus();
+            }
+        });
+    </script>
+</body>
+<footer>
+    <p>&copy; 2024 Inventario LOLA | Elaborado Por Invent X Solutions | Todos los derechos reservados.</p>
+</footer>
+</html>
